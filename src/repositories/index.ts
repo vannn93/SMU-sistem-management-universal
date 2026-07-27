@@ -13,6 +13,7 @@ import {
   ProgramMaster, 
   AuditLog, 
   WhatsAppLog,
+  ClassAttendance,
   StudentGrade,
   WhatsAppTemplate
 } from '../types';
@@ -30,6 +31,7 @@ export const usersRepository = new BaseRepository<SystemUser>('users');
 export const programsRepository = new BaseRepository<ProgramMaster>('programs');
 export const auditLogsRepository = new BaseRepository<AuditLog>('auditLogs');
 export const whatsAppLogsRepository = new BaseRepository<WhatsAppLog>('whatsAppLogs');
+export const attendanceLogsRepository = new BaseRepository<ClassAttendance>('attendanceLogs');
 
 export { BaseRepository };
 

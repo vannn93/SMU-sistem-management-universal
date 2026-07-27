@@ -39,7 +39,7 @@ export class BaseRepository<T extends BaseEntity> {
     return collection(db, this.collectionName);
   }
 
-  protected getDocRef(id: string) {
+  public getDocRef(id: string) {
     return doc(db, this.collectionName, String(id));
   }
 

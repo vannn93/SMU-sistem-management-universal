@@ -78,6 +78,7 @@ export default function App() {
     whatsappTemplates,
     auditLogs,
     waLogs,
+    attendanceLogs,
     isCloudLoaded,
     isSyncing,
     lastSyncedTime,
@@ -123,7 +124,10 @@ export default function App() {
     factoryResetDatabase,
     loadDemoData,
     addAuditLog,
-    syncCurrentStateToCloud
+    syncCurrentStateToCloud,
+    addAttendanceLog,
+    updateAttendanceLog,
+    deleteAttendanceLog
   } = useAppStore();
 
   const [selectedBranch, setSelectedBranch] = useState('Kantor Pusat - Jakarta');

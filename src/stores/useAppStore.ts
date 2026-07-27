@@ -1,9 +1,11 @@
 import { create } from 'zustand';
+import { writeBatch } from 'firebase/firestore';
+import { db } from '../lib/firebaseInit';
 import { 
   UserProfile, SystemUser, AppTab, Student, ProgramMaster, 
   Invoice, ExpenseTransaction, PettyCashRecord, BudgetProposal, 
   InventoryItem, Employee, TutorHonorRecord, PayrollRecord, 
-  AuditLog, WhatsAppLog, StudentGrade, WhatsAppTemplate 
+  AuditLog, WhatsAppLog, StudentGrade, WhatsAppTemplate, ClassAttendance 
 } from '../types';
 import { 
   subscribeToRealtimeCollections, 
@@ -25,7 +27,8 @@ import {
   auditLogsRepository, 
   whatsAppLogsRepository,
   gradesRepository,
-  whatsappTemplatesRepository 
+  whatsappTemplatesRepository,
+  attendanceLogsRepository
 } from '../repositories';
 import { 
   INITIAL_USERS, INITIAL_PROGRAMS, INITIAL_STUDENTS, INITIAL_INVOICES, 
@@ -58,6 +61,7 @@ interface AppStoreState {
   inventory: InventoryItem[];
   auditLogs: AuditLog[];
   waLogs: WhatsAppLog[];
+  attendanceLogs: ClassAttendance[];
   grades: StudentGrade[];
   whatsappTemplates: WhatsAppTemplate[];
 
@@ -87,6 +91,11 @@ interface AppStoreState {
   addStudent: (student: Student) => Promise<void>;
   updateStudent: (student: Student) => Promise<void>;
   deleteStudent: (id: string) => Promise<void>;
+
+  // Attendance Logs
+  addAttendanceLog: (log: ClassAttendance) => Promise<void>;
+  updateAttendanceLog: (log: ClassAttendance) => Promise<void>;
+  deleteAttendanceLog: (id: string) => Promise<void>;
 
   // Invoices
   addInvoice: (invoice: Invoice) => Promise<void>;
@@ -235,6 +244,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   waLogs: (() => {
     const saved = localStorage.getItem('USWAH_WA_LOGS');
     return saved ? JSON.parse(saved) : INITIAL_WHATSAPP_LOGS;
+  })(),
+  attendanceLogs: (() => {
+    const saved = localStorage.getItem('USWAH_ATTENDANCE');
+    return saved ? JSON.parse(saved) : [];
   })(),
 
   // Cloud Sync
@@ -394,8 +407,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       inventory: payload.inventory || state.inventory,
       auditLogs: payload.auditLogs || state.auditLogs,
       waLogs: payload.whatsAppLogs || state.waLogs,
-        grades: payload.grades || state.grades,
-        whatsappTemplates: payload.whatsappTemplates || state.whatsappTemplates,
+      attendanceLogs: payload.attendanceLogs || state.attendanceLogs,
+      grades: payload.grades || state.grades,
+      whatsappTemplates: payload.whatsappTemplates || state.whatsappTemplates,
       isCloudLoaded: true,
       lastSyncedTime: getFirebaseLastSyncedTime()
       }));
@@ -454,6 +468,42 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       useToastStore.getState().addToast({ type: 'warning', title: 'Siswa Dihapus', message: target?.fullName || id });
     } catch (error: any) {
       console.error('deleteStudent error:', error);
+      useToastStore.getState().addToast({ type: 'error', title: 'Gagal Menghapus Data', message: error.message || 'Terjadi kesalahan' });
+    }
+  },
+
+  // Attendance Logs
+  addAttendanceLog: async (log) => {
+    try {
+      const userId = get().currentUser?.id || 'system';
+      await attendanceLogsRepository.add(log, userId);
+      get().addAuditLog('CREATE_ATTENDANCE_LOG', 'AMS', `Presensi tutor ditambahkan: ${log.tutorName} - ${log.className}`);
+      useToastStore.getState().addToast({ type: 'success', title: 'Presensi Ditambahkan', message: log.className });
+    } catch (error: any) {
+      console.error('addAttendanceLog error:', error);
+      useToastStore.getState().addToast({ type: 'error', title: 'Gagal Menambahkan Data', message: error.message || 'Terjadi kesalahan' });
+    }
+  },
+  updateAttendanceLog: async (log) => {
+    try {
+      const userId = get().currentUser?.id || 'system';
+      await attendanceLogsRepository.update(log, userId);
+      get().addAuditLog('UPDATE_ATTENDANCE_LOG', 'AMS', `Presensi diupdate: ${log.tutorName} - ${log.className}`);
+      useToastStore.getState().addToast({ type: 'success', title: 'Presensi Diupdate', message: log.className });
+    } catch (error: any) {
+      console.error('updateAttendanceLog error:', error);
+      useToastStore.getState().addToast({ type: 'error', title: 'Gagal Mengupdate Data', message: error.message || 'Terjadi kesalahan' });
+    }
+  },
+  deleteAttendanceLog: async (id) => {
+    try {
+      const userId = get().currentUser?.id || 'system';
+      const target = get().attendanceLogs.find(l => l.id === id);
+      await attendanceLogsRepository.hardDelete(id);
+      get().addAuditLog('DELETE_ATTENDANCE_LOG', 'AMS', `Presensi dihapus: ${target?.tutorName || id}`);
+      useToastStore.getState().addToast({ type: 'warning', title: 'Presensi Dihapus', message: target?.tutorName || id });
+    } catch (error: any) {
+      console.error('deleteAttendanceLog error:', error);
       useToastStore.getState().addToast({ type: 'error', title: 'Gagal Menghapus Data', message: error.message || 'Terjadi kesalahan' });
     }
   },
@@ -915,23 +965,38 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
+
   // Reset Actions
   resetAuditLogs: async () => {
     try {
-
       const userId = get().currentUser?.id || 'system';
+      const logs = get().auditLogs;
+      
+      if (logs.length > 0) {
+        // Delete in batches of 500
+        const MAX_BATCH_SIZE = 500;
+        for (let i = 0; i < logs.length; i += MAX_BATCH_SIZE) {
+          const batch = logs.slice(i, i + MAX_BATCH_SIZE);
+          const fbBatch = writeBatch(db);
+          for (const log of batch) {
+            fbBatch.delete(auditLogsRepository.getDocRef(log.id));
+          }
+          await fbBatch.commit();
+        }
+      }
+
       const resetLog: AuditLog = {
-      id: `aud-reset-${Date.now()}`,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      userId,
-      userName: get().currentUser ? `${get().currentUser!.name} (${get().currentUser!.role.toUpperCase()})` : 'System',
-      role: get().currentUser ? get().currentUser!.role : 'super_admin',
-      action: 'RESET_AUDIT_LOGS',
-      module: 'SYSTEM',
-      details: 'Seluruh rekam jejak Audit Trail telah dibersihkan oleh admin.',
-      ipAddress: '127.0.0.1'
+        id: `aud-reset-${Date.now()}`,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        userId,
+        userName: get().currentUser ? `${get().currentUser!.name} (${get().currentUser!.role.toUpperCase()})` : 'System',
+        role: get().currentUser ? get().currentUser!.role : 'super_admin',
+        action: 'RESET_AUDIT_LOGS',
+        module: 'SYSTEM',
+        details: 'Seluruh rekam jejak Audit Trail telah dibersihkan oleh admin.',
+        ipAddress: '127.0.0.1'
       };
-      await auditLogsRepository.seedBatch([resetLog], userId);
+      await auditLogsRepository.add(resetLog, userId);
       useToastStore.getState().addToast({ type: 'info', title: 'Audit Trail Dibersihkan', message: 'Hanya log pembersihan tersisa.' });
     } catch (error: any) {
       console.error('resetAuditLogs error:', error);
@@ -941,38 +1006,63 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   factoryResetDatabase: async () => {
     try {
-
       const userId = get().currentUser?.id || 'system';
+      
+      // 1. Clear Firestore collections
+      const repositories = [
+        studentsRepository, invoicesRepository, expensesRepository, pettyCashRepository,
+        budgetsRepository, employeesRepository, tutorHonorsRepository, payrollsRepository,
+        inventoryRepository, usersRepository, programsRepository, auditLogsRepository,
+        whatsAppLogsRepository, gradesRepository, whatsappTemplatesRepository
+      ];
+
+      for (const repo of repositories) {
+        const allDocs = await repo.getAll(true); // Include deleted to ensure complete wipe
+        if (allDocs.length > 0) {
+          const MAX_BATCH_SIZE = 500;
+          for (let i = 0; i < allDocs.length; i += MAX_BATCH_SIZE) {
+            const batchDocs = allDocs.slice(i, i + MAX_BATCH_SIZE);
+            const fbBatch = writeBatch(db);
+            for (const doc of batchDocs) {
+              fbBatch.delete(repo.getDocRef(doc.id));
+            }
+            await fbBatch.commit();
+          }
+        }
+      }
+
+      // 2. Clear local
       localStorage.clear();
 
       const resetLog: AuditLog = {
-      id: `aud-factory-${Date.now()}`,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      userId,
-      userName: get().currentUser ? `${get().currentUser!.name} (${get().currentUser!.role.toUpperCase()})` : 'System',
-      role: get().currentUser ? get().currentUser!.role : 'super_admin',
-      action: 'CLEAR_ALL_DATABASE',
-      module: 'SYSTEM',
-      details: 'Seluruh database transaksi & operasional berhasil dikosongkan secara total oleh Admin.',
-      ipAddress: '127.0.0.1'
+        id: `aud-factory-${Date.now()}`,
+        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        userId,
+        userName: get().currentUser ? `${get().currentUser!.name} (${get().currentUser!.role.toUpperCase()})` : 'System',
+        role: get().currentUser ? get().currentUser!.role : 'super_admin',
+        action: 'CLEAR_ALL_DATABASE',
+        module: 'SYSTEM',
+        details: 'Seluruh database transaksi & operasional berhasil dikosongkan secara total oleh Admin.',
+        ipAddress: '127.0.0.1'
       };
 
       set({
-      users: INITIAL_USERS,
-      programs: INITIAL_PROGRAMS,
-      students: [],
-      invoices: [],
-      expenses: [],
-      pettyCash: [],
-      budgets: [],
-      employees: [],
-      tutorHonors: [],
-      payrolls: [],
-      inventory: [],
-      waLogs: [],
-      auditLogs: [resetLog]
+        users: INITIAL_USERS,
+        programs: INITIAL_PROGRAMS,
+        students: [],
+        invoices: [],
+        expenses: [],
+        pettyCash: [],
+        budgets: [],
+        employees: [],
+        tutorHonors: [],
+        payrolls: [],
+        inventory: [],
+        waLogs: [],
+        auditLogs: [resetLog]
       });
 
+      // 3. Re-sync empty state
       await get().syncCurrentStateToCloud();
       useToastStore.getState().addToast({ type: 'warning', title: 'Database Dikosongkan', message: 'Semua data transaksi telah dibersihkan.' });
     } catch (error: any) {

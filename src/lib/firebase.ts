@@ -14,6 +14,7 @@ import {
   programsRepository,
   auditLogsRepository,
   whatsAppLogsRepository,
+  attendanceLogsRepository,
   gradesRepository,
   whatsappTemplatesRepository
 } from '../repositories';
@@ -70,6 +71,7 @@ export interface AppDataPayload {
   inventory?: any[];
   auditLogs?: any[];
   whatsAppLogs?: any[];
+  attendanceLogs?: any[];
   grades?: any[];
   whatsappTemplates?: any[];
 }
@@ -117,6 +119,7 @@ export function subscribeToRealtimeCollections(
   attachListener(inventoryRepository, 'inventory', INITIAL_INVENTORY);
   attachListener(auditLogsRepository, 'auditLogs', INITIAL_AUDIT_LOGS);
   attachListener(whatsAppLogsRepository, 'whatsAppLogs', INITIAL_WHATSAPP_LOGS);
+  attachListener(attendanceLogsRepository, 'attendanceLogs', []);
   attachListener(gradesRepository, 'grades', []);
   attachListener(whatsappTemplatesRepository, 'whatsappTemplates', []);
 
@@ -142,9 +145,8 @@ export async function syncDataToFirebase(payload: AppDataPayload, userId = 'syst
     if (payload.payrolls) await payrollsRepository.seedBatch(payload.payrolls, userId);
     if (payload.inventory) await inventoryRepository.seedBatch(payload.inventory, userId);
     if (payload.auditLogs) await auditLogsRepository.seedBatch(payload.auditLogs, userId);
-    if (payload.whatsAppLogs) await whatsAppLogsRepository,
-  gradesRepository,
-  whatsappTemplatesRepository.seedBatch(payload.whatsAppLogs, userId);
+    if (payload.whatsAppLogs) await whatsAppLogsRepository.seedBatch(payload.whatsAppLogs, userId);
+    if (payload.attendanceLogs) await attendanceLogsRepository.seedBatch(payload.attendanceLogs, userId);
     if (payload.grades) await gradesRepository.seedBatch(payload.grades, userId);
     if (payload.whatsappTemplates) await whatsappTemplatesRepository.seedBatch(payload.whatsappTemplates, userId);
 

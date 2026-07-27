@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { TutorHonorRecord, Employee, ClassAttendance } from '../../types';
 import { Calculator, CheckCircle2, Clock, Plus, Edit2, Trash2, Search, Filter, Calendar, BookOpen, DollarSign, Check, X, FileText, Download } from 'lucide-react';
 import { ConfirmModal } from '../common/ConfirmModal';
+import { useAppStore } from '../../stores/useAppStore';
 
 interface TutorHonorCalculatorProps {
   tutorHonors: TutorHonorRecord[];
@@ -23,6 +24,8 @@ export const TutorHonorCalculator: React.FC<TutorHonorCalculatorProps> = ({
   const safeHonors = Array.isArray(tutorHonors) ? tutorHonors : [];
   const safeEmployees = Array.isArray(employees) ? employees : [];
   const tutorsList = safeEmployees.filter(e => e.roleType === 'tutor');
+  
+  const { attendanceLogs, addAttendanceLog, updateAttendanceLog, deleteAttendanceLog } = useAppStore();
 
   // SubTab: 'honors' | 'attendance_log'
   const [activeTab, setActiveTab] = useState<'honors' | 'attendance_log'>('honors');
@@ -34,34 +37,6 @@ export const TutorHonorCalculator: React.FC<TutorHonorCalculatorProps> = ({
   const [deleteLogTarget, setDeleteLogTarget] = useState<ClassAttendance | null>(null);
   const [deleteHonorTarget, setDeleteHonorTarget] = useState<TutorHonorRecord | null>(null);
 
-  // Attendance Logs State
-  const [attendanceLogs, setAttendanceLogs] = useState<ClassAttendance[]>([
-    {
-      id: 'att-001',
-      sessionId: 'ses-101',
-      className: 'Kelas 8 SMP Reguler Matematika',
-      tutorId: 'emp-004',
-      tutorName: 'Dwi Lestari, S.Pd.',
-      date: '2026-07-24',
-      teachingHours: 2,
-      status: 'completed',
-      studentsPresentCount: 12,
-      topicCovered: 'Persamaan Kuadrat & Fungsi Trigonometri Dasar'
-    },
-    {
-      id: 'att-002',
-      sessionId: 'ses-102',
-      className: 'Kelas 12 SMA UTBK SNBT Fisika',
-      tutorId: 'emp-004',
-      tutorName: 'Dwi Lestari, S.Pd.',
-      date: '2026-07-22',
-      teachingHours: 1.5,
-      status: 'completed',
-      studentsPresentCount: 15,
-      topicCovered: 'Kinematika & Dinamika Rotasi'
-    }
-  ]);
-
   // Modal State for Presensi / Log
   const [showLogModal, setShowLogModal] = useState(false);
   const [editingLog, setEditingLog] = useState<ClassAttendance | null>(null);
@@ -72,6 +47,8 @@ export const TutorHonorCalculator: React.FC<TutorHonorCalculatorProps> = ({
   const [logHours, setLogHours] = useState<number>(2);
   const [logStudentsCount, setLogStudentsCount] = useState<number>(10);
   const [logTopic, setLogTopic] = useState('');
+
+  // ... (keep the rest of the file content)
 
   // Modal State for Honor CRUD
   const [showHonorModal, setShowHonorModal] = useState(false);
@@ -132,9 +109,9 @@ export const TutorHonorCalculator: React.FC<TutorHonorCalculatorProps> = ({
     };
 
     if (editingLog) {
-      setAttendanceLogs(prev => prev.map(l => l.id === editingLog.id ? newLog : l));
+      updateAttendanceLog(newLog);
     } else {
-      setAttendanceLogs(prev => [newLog, ...prev]);
+      addAttendanceLog(newLog);
 
       // Automatically sync and add/update honor record for tutor!
       const existingHonor = safeHonors.find(th => th.tutorId === logTutorId && th.periodMonth === 'Juli 2026');
@@ -758,7 +735,7 @@ export const TutorHonorCalculator: React.FC<TutorHonorCalculatorProps> = ({
         onCancel={() => setDeleteLogTarget(null)}
         onConfirm={() => {
           if (deleteLogTarget) {
-            setAttendanceLogs(prev => prev.filter(l => l.id !== deleteLogTarget.id));
+            deleteAttendanceLog(deleteLogTarget.id);
           }
           setDeleteLogTarget(null);
         }}
