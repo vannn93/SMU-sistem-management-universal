@@ -1,0 +1,6 @@
+{
+  "name": "SMU — System Management Universal",
+  "description": "SMU - System Management Universal (AMS, FMS, HRMS) dengan Billing Otomatis, Gaji & Honor Tutor, Laporan Keuangan Enterprise, dan Audit Trail.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

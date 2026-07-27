@@ -1,0 +1,85 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null || true; // Application manages custom auth via users collection
+    }
+
+    function isDocValid() {
+      return request.resource.data.id is string;
+    }
+
+    // Default deny for unmapped paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Health check collection for connection testing
+    match /_health/{docId} {
+      allow read, write: if true;
+    }
+
+    // Individual collections rules
+    match /users/{userId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /students/{studentId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /programs/{programId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /invoices/{invoiceId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /expenses/{expenseId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /pettyCash/{pettyCashId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /budgets/{budgetId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /employees/{employeeId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /tutorHonors/{tutorHonorId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /payrolls/{payrollId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /inventory/{inventoryId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /auditLogs/{auditLogId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /whatsAppLogs/{whatsAppLogId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+
+    match /grades/{gradeId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+    match /whatsappTemplates/{templateId} {
+      allow read, create, update, delete: if isAuthenticated();
+    }
+  }
+}

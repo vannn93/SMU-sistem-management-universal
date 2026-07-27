@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "users": {
+      "title": "System Users",
+      "description": "User credentials, roles, and tab access permissions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "branch": { "type": "string" },
+        "allowedTabs": { "type": "array", "items": { "type": "string" } },
+        "isActive": { "type": "boolean" },
+        "isSuperAdmin": { "type": "boolean" },
+        "linkedStudentId": { "type": "string" },
+        "linkedStudentName": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "students": {
+      "title": "Students",
+      "description": "Student roster and profiles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentIdNumber": { "type": "string" },
+        "fullName": { "type": "string" },
+        "level": { "type": "string" },
+        "programId": { "type": "string" },
+        "programName": { "type": "string" },
+        "branch": { "type": "string" },
+        "parentName": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "parentEmail": { "type": "string" },
+        "status": { "type": "string" },
+        "enrollmentDate": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "programs": {
+      "title": "Learning Programs",
+      "description": "Programs and fee masters",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "level": { "type": "string" },
+        "monthlyFee": { "type": "number" },
+        "packageFee": { "type": "number" },
+        "privateHourlyFee": { "type": "number" },
+        "sessionsCount": { "type": "number" },
+        "description": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "invoices": {
+      "title": "Invoices",
+      "description": "Tuition and service billing invoices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "programName": { "type": "string" },
+        "monthPeriod": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "grossAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "lateFeeAmount": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "status": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "expenses": {
+      "title": "Expenses",
+      "description": "Operational expense logs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "transactionNumber": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentSource": { "type": "string" },
+        "requestedBy": { "type": "string" },
+        "approvedBy": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "pettyCash": {
+      "title": "Petty Cash Records",
+      "description": "Petty cash flow history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "handledBy": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "budgets": {
+      "title": "Budget Proposals",
+      "description": "Budget request proposals and approvals",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "proposalNumber": { "type": "string" },
+        "title": { "type": "string" },
+        "department": { "type": "string" },
+        "proposedBy": { "type": "string" },
+        "dateProposed": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "inventory": {
+      "title": "Inventory Items",
+      "description": "Stock and item inventory management",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "stockQty": { "type": "number" },
+        "unit": { "type": "string" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "totalValue": { "type": "number" },
+        "lastRestockDate": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "employees": {
+      "title": "Employees & Tutors",
+      "description": "Staff roster and salary configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeCode": { "type": "string" },
+        "fullName": { "type": "string" },
+        "roleType": { "type": "string" },
+        "position": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "bankAccount": { "type": "string" },
+        "bankName": { "type": "string" },
+        "baseSalary": { "type": "number" },
+        "hourlyTutorRate": { "type": "number" },
+        "status": { "type": "string" },
+        "joinDate": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "tutorHonors": {
+      "title": "Tutor Honors",
+      "description": "Tutor teaching honor records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tutorId": { "type": "string" },
+        "tutorName": { "type": "string" },
+        "periodMonth": { "type": "string" },
+        "totalHonor": { "type": "number" },
+        "status": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "payrolls": {
+      "title": "Payroll Records",
+      "description": "Staff monthly payroll disbursements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "periodMonth": { "type": "string" },
+        "netSalary": { "type": "number" },
+        "status": { "type": "string" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "auditLogs": {
+      "title": "Audit Logs",
+      "description": "System activity and security audit trail",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "role": { "type": "string" },
+        "action": { "type": "string" },
+        "module": { "type": "string" },
+        "details": { "type": "string" },
+        "ipAddress": { "type": "string" }
+      }
+    },
+    "whatsAppLogs": {
+      "title": "WhatsApp Logs",
+      "description": "WhatsApp payment reminder logs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "phone": { "type": "string" },
+        "type": { "type": "string" },
+        "message": { "type": "string" },
+        "sentAt": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    }
+  }
+}
